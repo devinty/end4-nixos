@@ -1,0 +1,15 @@
+result
+result-*
+.direnv/
+.env
+.env.*
+*.log
+*.tar.gz
+__pycache__/
+.venv/
+sources/
+config/
+data/
+assets/
+backups/
+hardware-configuration.nix

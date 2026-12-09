@@ -1,0 +1,270 @@
+diff --git a/modules/ii/bar/UpdatesCount.qml b/modules/ii/bar/UpdatesCount.qml
+index 2bba961..fa950a9 100644
+--- a/modules/ii/bar/UpdatesCount.qml
++++ b/modules/ii/bar/UpdatesCount.qml
+@@ -27,11 +27,10 @@ MouseArea {
+         if (mouse.button === Qt.LeftButton) {
+             updateProc.running = true
+         } else if (mouse.button === Qt.RightButton) {
+-            Updates.refresh()
+-            Quickshell.execDetached(["notify-send",
+-                Translation.tr("Updates"),
+-                Translation.tr("Checking for updates..."),
+-                "-a", "Shell"
++            Quickshell.execDetached([
++                "notify-send",
++                "NixOS updates",
++                "Automatic update counting is unavailable."
+             ])
+         }
+     }
+@@ -42,37 +41,9 @@ MouseArea {
+ 
+     Process {
+         id: updateProc
+-        command: [
+-            "kitty", "--hold",
+-            "fish", "-i", "-l", "-c",
+-            "end4-update"
+-        ]
+-        onExited: (exitCode, exitStatus) => {
+-            Updates.refresh()
+-            notifyTimer.restart()
+-        }
++        command: ["kitty", "--hold", "end4-update"]
+     }
+ 
+-    Timer {
+-        id: notifyTimer
+-        interval: 5000
+-        repeat: false
+-        onTriggered: {
+-            if (Updates.count === 0) {
+-                Quickshell.execDetached(["notify-send",
+-                    Translation.tr("Updates"),
+-                    Translation.tr("System up to date"),
+-                    "-a", "Shell"
+-                ])
+-            } else {
+-                Quickshell.execDetached(["notify-send",
+-                    Translation.tr("Updates"),
+-                    Translation.tr("Update cancelled — %1 updates still pending").arg(Updates.count),
+-                    "-a", "Shell", "-u", "normal"
+-                ])
+-            }
+-        }
+-    }
+ 
+     Component {
+         id: textComp
+@@ -81,7 +52,7 @@ MouseArea {
+             rightPadding: 3
+             font.pixelSize: Appearance.font.pixelSize.small
+             color: root.isMaterial ? Appearance.colors.colPrimary : root.contentColor
+-            text: Updates.count
++            text: Updates.available ? String(Updates.count) : "—"
+         }
+     }
+ 
+diff --git a/scripts/colors/switchwall.sh b/scripts/colors/switchwall.sh
+index 6f02bda..1650cdc 100644
+--- a/scripts/colors/switchwall.sh
++++ b/scripts/colors/switchwall.sh
+@@ -173,24 +173,10 @@ check_and_prompt_upscale() {
+                 if command -v upscayl &>/dev/null; then
+                     nohup upscayl > /dev/null 2>&1 &
+                 else
+-                    action2=$(notify-send \
++                    notify-send \
+                         -a "Wallpaper switcher" \
+-                        -c "im.error" \
+-                        -A "install_upscayl=Install Upscayl (Arch)" \
+-                        "Install Upscayl?" \
+-                        "yay -S upscayl-bin")
+-                    if [[ "$action2" == "install_upscayl" ]]; then
+-                        if command -v yay &>/dev/null; then
+-                            kitty -1 yay -S upscayl-bin
+-                        elif command -v paru &>/dev/null; then
+-                            kitty -1 paru -S upscayl-bin
+-                        else
+-                            kitty -1 sudo pacman -S upscayl-bin
+-                        fi
+-                        if command -v upscayl &>/dev/null; then
+-                            nohup upscayl > /dev/null 2>&1 &
+-                        fi
+-                    fi
++                        "Upscayl is not installed" \
++                        "Add Upscayl to your NixOS configuration."
+                 fi
+             fi
+         fi
+@@ -312,21 +298,11 @@ switch() {
+                 missing_deps+=("ffmpeg")
+             fi
+             if [ ${#missing_deps[@]} -gt 0 ]; then
+-                echo "Missing deps: ${missing_deps[*]}"
+-                echo "Arch: sudo pacman -S ${missing_deps[*]}"
+-                action=$(notify-send \
++                notify-send \
+                     -a "Wallpaper switcher" \
+-                    -c "im.error" \
+-                    -A "install_arch=Install (Arch)" \
+-                    "Can't switch to video wallpaper" \
+-                    "Missing dependencies: ${missing_deps[*]}")
+-                if [[ "$action" == "install_arch" ]]; then
+-                    kitty -1 sudo pacman -S "${missing_deps[*]}"
+-                    if command -v mpvpaper &>/dev/null && command -v ffmpeg &>/dev/null; then
+-                        notify-send 'Wallpaper switcher' 'Alright, try again!' -a "Wallpaper switcher"
+-                    fi
+-                fi
+-                exit 0
++                    "Missing video wallpaper dependencies" \
++                    "Add these packages to your NixOS configuration: ${missing_deps[*]}"
++                exit 1
+             fi
+ 
+             if [[ -z "$colors_only_flag" ]]; then
+diff --git a/scripts/preset_share_setup.sh b/scripts/preset_share_setup.sh
+index 1f31caa..e885185 100644
+--- a/scripts/preset_share_setup.sh
++++ b/scripts/preset_share_setup.sh
+@@ -25,32 +25,9 @@ confirm() {
+ }
+ 
+ install_gh() {
+-    local cmd
+-    if command -v pacman >/dev/null 2>&1; then
+-        if command -v yay >/dev/null 2>&1; then
+-            cmd="yay -S --needed github-cli"
+-        elif command -v paru >/dev/null 2>&1; then
+-            cmd="paru -S --needed github-cli"
+-        else
+-            cmd="sudo pacman -S --needed github-cli"
+-        fi
+-    elif command -v apt-get >/dev/null 2>&1; then
+-        cmd="sudo apt-get install -y gh"
+-    elif command -v dnf >/dev/null 2>&1; then
+-        cmd="sudo dnf install -y gh"
+-    elif command -v zypper >/dev/null 2>&1; then
+-        cmd="sudo zypper install -y gh"
+-    else
+-        say "Could not find a package manager this script knows."
+-        note "Install the GitHub CLI from https://cli.github.com and press the Upload button again."
+-        finish 1
+-    fi
+-
+-    say "The GitHub CLI (gh) is needed to send presets with one click."
+-    note "This will run: $cmd"
+-    confirm "Install it now?" || finish 1
+-    bash -c "$cmd" || { say "The installation failed."; finish 1; }
+-    command -v gh >/dev/null 2>&1 || { say "gh is still not available."; finish 1; }
++    say "GitHub CLI is missing."
++    note "Add pkgs.gh to your NixOS or Home Manager configuration."
++    finish 1
+ }
+ 
+ command -v git >/dev/null 2>&1 || { say "git is required and is not installed."; finish 1; }
+diff --git a/services/SessionWarnings.qml b/services/SessionWarnings.qml
+index 5a9e796..63e7ca9 100644
+--- a/services/SessionWarnings.qml
++++ b/services/SessionWarnings.qml
+@@ -23,7 +23,7 @@ Singleton {
+ 
+     Process {
+         id: detectPackageManagerProc
+-        command: ["bash", "-c", "pidof yay paru dnf zypper apt apx xbps snap apk yum epsi pikman || ls /var/lib/pacman/db.lck"]
++        command: ["bash", "-c", "pgrep -x 'nixos-rebuild|nix-build|nix-env|nix' >/dev/null"]
+         onExited: (exitCode, exitStatus) => {
+             root.packageManagerRunning = (exitCode === 0);
+         }
+diff --git a/services/SystemInfo.qml b/services/SystemInfo.qml
+index dec7290..7f9bd1d 100644
+--- a/services/SystemInfo.qml
++++ b/services/SystemInfo.qml
+@@ -198,7 +198,7 @@ Singleton {
+     Process {
+         id: getPackages
+         running: false
+-        command: ["bash", "-c", "pacman_count=$(pacman -Q | wc -l); flatpak_count=$(flatpak list 2>/dev/null | wc -l || echo 0); if [ \"$flatpak_count\" -gt 0 ]; then echo \"$pacman_count pacman, $flatpak_count fp\"; else echo \"$pacman_count pacman\"; fi"]
++        command: ["bash", "-c", "set -o pipefail; if count=$(nix-store --query --requisites /run/current-system 2>/dev/null | wc -l); then echo \"$count system store paths\"; else echo \"N/A\"; fi"]
+         stdout: SplitParser { onRead: data => root.packages = data.trim() }
+     }
+ 
+diff --git a/services/Updates.qml b/services/Updates.qml
+index aeb392a..9e9131b 100644
+--- a/services/Updates.qml
++++ b/services/Updates.qml
+@@ -1,64 +1,19 @@
+ pragma Singleton
+-import qs
+-import qs.modules.common
+-import qs.modules.common.functions
++
+ import QtQuick
+ import Quickshell
+-import Quickshell.Io
+ 
+-/*
+- * System updates service. Currently only supports Arch.
+- */
+ Singleton {
+     id: root
+ 
+-    property bool available: false
+-    property alias checking: checkUpdatesProc.running
+-    property int count: 0
+-    
+-    readonly property bool updateAdvised: available && count > Config.options.updates.adviseUpdateThreshold
+-    readonly property bool updateStronglyAdvised: available && count > Config.options.updates.stronglyAdviseUpdateThreshold
+-
+-    function load() {}
+-    function refresh() {
+-        if (!available) return;
+-        print("[Updates] Checking for system updates")
+-        checkUpdatesProc.running = true;
+-    }
+-
+-    Timer {
+-        interval: Config.options.updates.checkInterval * 60 * 1000
+-        repeat: true
+-        running: Config.ready && Config.options.updates.enableCheck
+-        onTriggered: {
+-            print("[Updates] Periodic update check due")
+-            root.refresh();
+-        }
+-    }
+-
+-    Process {
+-        id: checkAvailabilityProc
+-        running: Config.ready && Config.options.updates.enableCheck
+-        command: ["which", "checkupdates"]
+-        onExited: (exitCode, exitStatus) => {
+-            root.available = (exitCode === 0);
+-            firstCheckTimer.start();
+-        }
+-    }
++    // Flake-based update counting is not implemented.
++    readonly property bool available: false
++    readonly property bool checking: false
++    readonly property int count: 0
+ 
+-    Timer {
+-        id: firstCheckTimer
+-        interval: 60 * 1000
+-        onTriggered: root.refresh()
+-    }
++    readonly property bool updateAdvised: false
++    readonly property bool updateStronglyAdvised: false
+ 
+-    Process {
+-        id: checkUpdatesProc
+-        command: ["bash", "-c", "pacman=$(checkupdates 2>/dev/null | wc -l); if command -v yay >/dev/null 2>&1; then aur=$(yay -Qua 2>/dev/null | wc -l); elif command -v paru >/dev/null 2>&1; then aur=$(paru -Qua 2>/dev/null | wc -l); else aur=0; fi; echo $((pacman + aur))"]
+-        stdout: StdioCollector {
+-            onStreamFinished: {
+-                root.count = parseInt(text.trim())
+-            }
+-        }
+-    }
++    function load() {}
++    function refresh() {}
+ }

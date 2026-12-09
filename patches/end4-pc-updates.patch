@@ -1,0 +1,22 @@
+--- a/modules/common/Config.qml
++++ b/modules/common/Config.qml
+@@ -244,7 +244,7 @@
+                 property string networkEthernet: "kcmshell6 kcm_networkmanagement"
+                 property string taskManager: "plasma-systemmonitor --page-name Processes"
+                 property string terminal: "kitty -1" // This is only for shell actions
+-                property string update: "kitty -1 --hold=yes fish -i -c 'pkexec pacman -Syu'"
++                property string update: "kitty --hold end4-update"
+                 property string volumeMixer: `~/.config/hypr/hyprland/scripts/launch_first_available.sh "pavucontrol-qt" "pavucontrol"`
+             }
+ 
+--- a/modules/ii/bar/UpdatesCount.qml
++++ b/modules/ii/bar/UpdatesCount.qml
+@@ -45,7 +45,7 @@
+         command: [
+             "kitty", "--hold",
+             "fish", "-i", "-l", "-c",
+-            "if type -q yay; yay -Syu --combinedupgrade=false; else if type -q paru; paru -Syu; else; sudo pacman -Syu; end"
++            "end4-update"
+         ]
+         onExited: (exitCode, exitStatus) => {
+             Updates.refresh()

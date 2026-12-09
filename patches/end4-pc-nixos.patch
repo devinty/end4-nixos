@@ -1,0 +1,117 @@
+diff --git a/modules/ii/bar/BarContent.qml b/modules/ii/bar/BarContent.qml
+index 6f7c1d1..c9f3059 100644
+--- a/modules/ii/bar/BarContent.qml
++++ b/modules/ii/bar/BarContent.qml
+@@ -293,7 +293,7 @@ Item {
+                                 Layout.fillHeight: true
+                                 source: root.getWidgetUrl(modelData)
+                                 onLoaded: {
+-                                    if (item && item.hasOwnProperty("mirrored"))
++                                    if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored"))
+                                         item.mirrored = root.getMirroredForIndex(root.effectiveLeftLayout, index)
+                                 }
+                             }
+@@ -340,7 +340,7 @@ Item {
+                             Layout.fillHeight: true
+                             source: root.getWidgetUrl(modelData)
+                             onLoaded: {
+-                                if (item && item.hasOwnProperty("mirrored"))
++                                if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored"))
+                                     item.mirrored = root.getMirroredForIndex(root.effectiveLeftLayout, index)
+                             }
+                         }
+@@ -355,7 +355,7 @@ Item {
+                         Layout.alignment: Qt.AlignVCenter
+                         source: root.getWidgetUrl(modelData)
+                         onLoaded: {
+-                            if (item && item.hasOwnProperty("mirrored"))
++                            if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored"))
+                                 item.mirrored = root.getMirroredForIndex(root.effectiveLeftLayout, index)
+                         }
+                     }
+@@ -457,7 +457,7 @@ Item {
+                                 Layout.fillHeight: true
+                                 source: root.getWidgetUrl(modelData)
+                                 onLoaded: {
+-                                    if (item && item.hasOwnProperty("mirrored"))
++                                    if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored"))
+                                         item.mirrored = root.getMirroredForIndex(root.effectiveMiddleLayout, index)
+                                 }
+                             }
+@@ -505,7 +505,7 @@ Item {
+                             Layout.fillHeight: true
+                             source: root.getWidgetUrl(modelData)
+                             onLoaded: {
+-                                if (item && item.hasOwnProperty("mirrored"))
++                                if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored"))
+                                     item.mirrored = root.getMirroredForIndex(root.effectiveMiddleLayout, index)
+                             }
+                         }
+@@ -519,7 +519,7 @@ Item {
+                         Layout.topMargin: Config.options.bar.bottom ? -5 : 3
+                         source: root.getWidgetUrl(modelData)
+                         onLoaded: {
+-                            if (item && item.hasOwnProperty("mirrored"))
++                            if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored"))
+                                 item.mirrored = root.getMirroredForIndex(root.effectiveMiddleLayout, index)
+                         }
+                     }
+@@ -605,7 +605,7 @@ Item {
+                                 Layout.fillHeight: true
+                                 source: root.getWidgetUrl(modelData)
+                                 onLoaded: {
+-                                    if (item && item.hasOwnProperty("mirrored")) {
++                                    if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored")) {
+                                         try {
+                                             item.mirrored = root.getMirroredForIndex(root.effectiveRightLayout, index);
+                                         } catch (e) {}
+@@ -643,7 +643,7 @@ Item {
+                             Layout.fillHeight: true
+                             source: root.getWidgetUrl(modelData)
+                             onLoaded: {
+-                                if (item && item.hasOwnProperty("mirrored")) {
++                                if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored")) {
+                                     try {
+                                         item.mirrored = root.getMirroredForIndex(root.effectiveRightLayout, index);
+                                     } catch (e) {}
+@@ -660,7 +660,7 @@ Item {
+                         Layout.topMargin: Config.options.bar.bottom ? -5 : 3
+                         source: root.getWidgetUrl(modelData)
+                         onLoaded: {
+-                            if (item && item.hasOwnProperty("mirrored")) {
++                            if (item && modelData === "visualizer" && item.hasOwnProperty("mirrored")) {
+                                 try {
+                                     item.mirrored = root.getMirroredForIndex(root.effectiveRightLayout, index);
+                                 } catch (e) {}
+diff --git a/scripts/colors/switchwall.sh b/scripts/colors/switchwall.sh
+index 8e7bd24..6f02bda 100755
+--- a/scripts/colors/switchwall.sh
++++ b/scripts/colors/switchwall.sh
+@@ -220,7 +220,7 @@ kill_existing_mpvpaper() {
+ create_restore_script() {
+     local video_path=$1
+     cat > "$RESTORE_SCRIPT.tmp" << EOF
+-#!/bin/bash
++#!/usr/bin/env bash
+ # Generated by switchwall.sh - Don't modify it by yourself.
+ # Time: $(date)
+ 
+@@ -238,7 +238,7 @@ EOF
+ 
+ remove_restore() {
+     cat > "$RESTORE_SCRIPT.tmp" << EOF
+-#!/bin/bash
++#!/usr/bin/env bash
+ # The content of this script will be generated by switchwall.sh - Don't modify it by yourself.
+ EOF
+     mv "$RESTORE_SCRIPT.tmp" "$RESTORE_SCRIPT"
+diff --git a/scripts/musicRecognition/recognize-music.sh b/scripts/musicRecognition/recognize-music.sh
+index 41006f6..4e83634 100755
+--- a/scripts/musicRecognition/recognize-music.sh
++++ b/scripts/musicRecognition/recognize-music.sh
+@@ -1,4 +1,4 @@
+-#!/bin/bash
++#!/usr/bin/env bash
+ 
+ INTERVAL=2
+ TOTAL_DURATION=30
