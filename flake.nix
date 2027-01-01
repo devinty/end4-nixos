@@ -73,6 +73,8 @@
 
     # Patched upstream sources and utilities
     packages.${system} = sources // {
+      end4-pC = sources.end4-pc;
+
       end4-install = import ./packages/install.nix {
         inherit pkgs sources;
       };
