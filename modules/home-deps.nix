@@ -102,6 +102,15 @@
     hicolor-icon-theme
     adwaita-icon-theme
 
+    # Fonts (also installed system-wide via system-deps.nix; duplicated here
+    # so Home Manager users get them without needing system rebuild)
+    nerd-fonts.jetbrains-mono
+    material-symbols
+    rubik
+    readexpro
+    twemoji-color-font
+    noto-fonts
+
     # Qt integration
     kdePackages.plasma-integration
     kdePackages.qtstyleplugin-kvantum
