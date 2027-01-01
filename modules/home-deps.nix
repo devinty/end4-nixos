@@ -27,6 +27,7 @@
     dbus
     wl-clipboard
     ripgrep
+    ydotool
 
     # Audio and media
     cava
