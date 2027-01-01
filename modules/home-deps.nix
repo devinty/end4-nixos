@@ -7,7 +7,6 @@
     bash
     fish
     kitty
-    foot
     git
     gh
     curl

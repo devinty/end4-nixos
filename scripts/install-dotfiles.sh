@@ -57,7 +57,6 @@ configs=(
     darklyrc
     dolphinrc
     fish
-    foot
     fuzzel
     hypr
     kde-material-you-colors
