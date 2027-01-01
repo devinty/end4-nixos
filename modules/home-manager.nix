@@ -28,6 +28,10 @@ let
     inherit pkgs;
   };
 
+  fonts = import ../packages/fonts.nix {
+    inherit pkgs;
+  };
+
   updater = pkgs.writeShellScriptBin "end4-update" ''
     exec ${pkgs.bash}/bin/bash -c \
       ${lib.escapeShellArg cfg.updateCommand}
@@ -92,6 +96,9 @@ in
         installer
         pythonSetup
         switcher
+
+        pkgs.material-symbols
+        fonts
       ];
 
       home.activation.installEnd4 =
