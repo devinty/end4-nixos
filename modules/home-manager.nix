@@ -101,6 +101,8 @@ in
         fonts
       ];
 
+      fonts.fontconfig.enable = true;
+
       home.activation.installEnd4 =
         lib.mkIf cfg.installDotfiles (
           lib.hm.dag.entryAfter
