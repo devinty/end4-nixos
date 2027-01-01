@@ -39,6 +39,7 @@ in
       (import ../packages/fonts.nix {
        inherit pkgs;
        })
+      pkgs.material-symbols
       ];
 
       users.users = lib.genAttrs cfg.users (_: {
